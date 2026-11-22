@@ -18,15 +18,8 @@ jobs:
       - name: Set up linux build variables
         run: bash ./.github/scripts/linux/setup_linux_build_variables.sh
 
-      - name: Install Qt
-        uses: jurplel/install-qt-action@v4
-        with:
-          version: '5.15.2'
-          host: 'linux'
-          install-deps: 'true'
-
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install -y build-essential cmake extra-cmake-modules libxcb-xfixes0-dev libssl-dev devscripts debhelper libx11-dev libxcb1-dev
+        run: sudo apt-get update && sudo apt-get install -y build-essential cmake extra-cmake-modules libxcb-xfixes0-dev libssl-dev devscripts debhelper libx11-dev libxcb1-dev qtbase5-dev qttools5-dev qttools5-dev-tools libqt5svg5-dev libqt5x11extras5-dev
 
       - name: Set up kColorPicker
         run: bash ./.github/scripts/setup_kColorPicker.sh
