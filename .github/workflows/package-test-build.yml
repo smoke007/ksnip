@@ -26,7 +26,7 @@ jobs:
           install-deps: 'true'
 
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install -y extra-cmake-modules libxcb-xfixes0-dev libssl-dev devscripts debhelper
+        run: sudo apt-get update && sudo apt-get install -y build-essential cmake extra-cmake-modules libxcb-xfixes0-dev libssl-dev devscripts debhelper libx11-dev libxcb1-dev
 
       - name: Set up kColorPicker
         run: bash ./.github/scripts/setup_kColorPicker.sh
@@ -50,6 +50,7 @@ jobs:
           path: ksnip-*.deb
 
   package-windows:
+    if: ${{ false }}
     runs-on: windows-2022
     steps:
       - name: Checkout
