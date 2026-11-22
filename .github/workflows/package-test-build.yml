@@ -1,0 +1,101 @@
+name: package-test-build
+
+on:
+  push:
+    branches: [ ci-packages ]
+  workflow_dispatch:
+
+jobs:
+  package-deb:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up build variables
+        run: bash ./.github/scripts/setup_build_variables.sh
+
+      - name: Set up linux build variables
+        run: bash ./.github/scripts/linux/setup_linux_build_variables.sh
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '5.15.2'
+          host: 'linux'
+          install-deps: 'true'
+
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y extra-cmake-modules libxcb-xfixes0-dev libssl-dev devscripts debhelper
+
+      - name: Set up kColorPicker
+        run: bash ./.github/scripts/setup_kColorPicker.sh
+
+      - name: Set up kImageAnnotator
+        run: bash ./.github/scripts/setup_kImageAnnotator.sh
+
+      - name: Set up directory structure
+        run: bash ./.github/scripts/linux/deb/setup_deb_directory_structure.sh
+
+      - name: Set up changelog
+        run: bash ./.github/scripts/linux/deb/setup_changelog_file.sh
+
+      - name: Package deb
+        run: bash ./.github/scripts/linux/deb/build_deb.sh
+
+      - name: Upload deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ksnip-deb
+          path: ksnip-*.deb
+
+  package-windows:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up build variables
+        run: bash ./.github/scripts/setup_build_variables.sh
+
+      - name: Set up windows build variables
+        run: bash ./.github/scripts/windows/setup_windows_build_variables.sh
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '5.15.2'
+          host: 'windows'
+          install-deps: 'true'
+          arch: 'win64_msvc2019_64'
+
+      - name: Set up nmake
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Set up kColorPicker
+        run: bash ./.github/scripts/setup_kColorPicker.sh
+
+      - name: Set up kImageAnnotator
+        run: bash ./.github/scripts/setup_kImageAnnotator.sh
+
+      - name: Download OpenSSL
+        run: |
+          curl -L "https://github.com/ksnip/dependencies/raw/master/windows/openSSL.zip" --output openssl.zip
+          7z x openssl.zip -o"${{ env.OPENSSL_DIR }}"
+
+      - name: Download CompileRuntime
+        run: |
+          curl -L "https://github.com/ksnip/dependencies/raw/master/windows/compileRuntime.zip" --output compileruntime.zip
+          7z x compileruntime.zip -o"${{ env.COMPILE_RUNTIME_DIR }}"
+
+      - name: Build
+        run: bash ./.github/scripts/build_ksnip.sh
+
+      - name: Package exe
+        run: bash ./.github/scripts/windows/package_exe.sh
+
+      - name: Upload windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ksnip-windows
+          path: ksnip-*.zip
