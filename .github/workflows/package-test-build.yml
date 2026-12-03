@@ -43,7 +43,6 @@ jobs:
           path: ksnip-*.deb
 
   package-windows:
-    if: ${{ false }}
     runs-on: windows-2022
     steps:
       - name: Checkout
