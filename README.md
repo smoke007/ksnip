@@ -9,6 +9,14 @@ Version v1.11.0
 Ksnip is a Qt-based cross-platform screenshot tool that provides many annotation features
 for your screenshots.
 
+# Community builds (unofficial)
+
+This fork publishes convenience builds for people who want a newer ksnip without building it themselves. They are **unofficial** and GPL-3.0, built from the `community` branch (upstream `master` + the Application Theme PR #1204).
+
+**Most Linux users:** download [`ksnip-community-x86_64.AppImage`](https://github.com/smoke007/ksnip/releases/latest/download/ksnip-community-x86_64.AppImage) and manage it with **[Gear Lever](https://flathub.org/apps/it.mijorus.gearlever)** (`flatpak install flathub it.mijorus.gearlever`). Gear Lever handles menu integration and in-place updates. Versioned AppImages and a Windows portable zip are on the [releases page](https://github.com/smoke007/ksnip/releases).
+
+No macOS builds; no `.deb`/`.rpm` for now (ask if you need one). Upstream remains the source of truth — everything here is meant to merge back.
+
 # Looking for a Co-Maintainer
 
 After many years of maintaining ksnip as a solo project, I have reached a point where I can no longer dedicate the amount of time that the project deserves. ksnip 
