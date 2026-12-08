@@ -38,10 +38,11 @@ jobs:
         id: version
         run: |
           if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
-            n="${GITHUB_REF_NAME#community-}"
-            suffix="community.${n}"
-          else
+            suffix="community.${GITHUB_REF_NAME#community-}"
+          elif [[ -n "${{ inputs.version_suffix }}" ]]; then
             suffix="${{ inputs.version_suffix }}"
+          else
+            suffix="community.ci.${GITHUB_RUN_NUMBER}"
           fi
           echo "suffix=${suffix}" >> "$GITHUB_OUTPUT"
 
@@ -133,6 +134,19 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Compute version suffix
+        id: version
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            suffix="community.${GITHUB_REF_NAME#community-}"
+          elif [[ -n "${{ inputs.version_suffix }}" ]]; then
+            suffix="${{ inputs.version_suffix }}"
+          else
+            suffix="community.ci.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "suffix=${suffix}" >> "$GITHUB_OUTPUT"
+
       - name: Set up build variables
         run: bash ./.github/scripts/setup_build_variables.sh
 
@@ -172,11 +186,20 @@ jobs:
       - name: Package exe
         run: bash ./.github/scripts/windows/package_exe.sh
 
+      - name: Rename Windows zip with community version
+        shell: bash
+        run: |
+          set -euo pipefail
+          src="$(ls -1 ksnip-*.zip | head -1)"
+          new="ksnip-${VERSION_NUMBER}+${{ steps.version.outputs.suffix }}-windows.zip"
+          mv "$src" "$new"
+          echo "Built $new"
+
       - name: Upload windows artifact
         uses: actions/upload-artifact@v4
         with:
           name: ksnip-windows-community
-          path: ksnip-*.zip
+          path: ksnip-*+community*-windows.zip
 
       - name: Attach Windows zip to release
         if: startsWith(github.ref, 'refs/tags/')
@@ -184,4 +207,4 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           prerelease: true
-          files: ksnip-*.zip
+          files: ksnip-*+community*-windows.zip
