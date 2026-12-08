@@ -39,8 +39,15 @@ void ThemeHelper::apply(Theme theme, const QString &applicationStyle, QApplicati
 
 	// The Windows window frame is drawn by the window manager and does not
 	// follow the application palette, so the immersive dark mode attribute has
-	// to be set on every top level window explicitly.
-	app.installEventFilter(new WindowsThemeHelper(effectiveTheme == Theme::Dark, &app));
+	// to be set on every top level window explicitly. Keep a single helper so
+	// live theme switches update existing windows instead of stacking filters.
+	auto titleBarHelper = app.findChild<WindowsThemeHelper *>();
+	if (titleBarHelper == nullptr) {
+		titleBarHelper = new WindowsThemeHelper(effectiveTheme == Theme::Dark, &app);
+		app.installEventFilter(titleBarHelper);
+	} else {
+		titleBarHelper->setDark(effectiveTheme == Theme::Dark);
+	}
 #endif
 
 	switch (effectiveTheme) {

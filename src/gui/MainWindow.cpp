@@ -20,6 +20,10 @@
 
 #include "MainWindow.h"
 
+#include <QApplication>
+
+#include "src/common/helper/ThemeHelper.h"
+
 MainWindow::MainWindow(DependencyInjector *dependencyInjector) :
 	QMainWindow(),
 	mDependencyInjector(dependencyInjector),
@@ -686,6 +690,12 @@ void MainWindow::showSettingsDialog()
 				mDependencyInjector->get<IPluginFinder>(),
 				this);
 		settingsDialog.exec();
+
+		// Apply the saved theme and style immediately instead of requiring a
+		// restart. Palette changes propagate to all widgets; icons resolve
+		// their light/dark variant at paint time via ThemedIconEngine.
+		ThemeHelper::apply(mConfig->theme(), mConfig->applicationStyle(), *qApp);
+		mTrayIcon->reloadIcon();
 	});
 }
 

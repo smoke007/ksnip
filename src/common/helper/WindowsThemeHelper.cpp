@@ -22,6 +22,7 @@
 #include <QEvent>
 #include <QSettings>
 #include <QWidget>
+#include <QApplication>
 
 #include <windows.h>
 #include <dwmapi.h>
@@ -41,6 +42,17 @@ WindowsThemeHelper::WindowsThemeHelper(bool dark, QObject *parent) :
 	QObject(parent),
 	mDark(dark)
 {
+}
+
+void WindowsThemeHelper::setDark(bool dark)
+{
+	mDark = dark;
+
+	for (auto window : QApplication::topLevelWidgets()) {
+		if (window->isWindow()) {
+			applyTitleBarTheme(window, mDark);
+		}
+	}
 }
 
 bool WindowsThemeHelper::systemUsesDarkTheme()

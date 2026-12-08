@@ -46,6 +46,7 @@ public:
 	void setQuitAction(QAction *action);
 	void setActionsMenu(QMenu *actionsMenu);
 	void setEnabled(bool enabled);
+	void reloadIcon();
 	void showInfo(const QString &title, const QString &message, const QString &contentUrl) override;
 	void showWarning(const QString &title, const QString &message, const QString &contentUrl) override;
 	void showCritical(const QString &title, const QString &message, const QString &contentUrl) override;
@@ -55,6 +56,7 @@ signals:
 
 private:
 	QSharedPointer<IConfig> mConfig;
+	QSharedPointer<IIconLoader> mIconLoader;
 	QMenu mMenu;
 	QList<QAction*> mCaptureActions;
 	QAction *mOpenAction;
