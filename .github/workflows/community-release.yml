@@ -1,0 +1,187 @@
+# Community builds of ksnip — Linux AppImage + Windows portable zip.
+# No deb/rpm/macOS. Update info embedded so Gear Lever/AppImageUpdate can update
+# from GitHub releases (stable asset names under releases/latest/download/).
+name: community-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_suffix:
+        description: "Version suffix shown in the build (e.g. community.1)"
+        required: true
+        default: "community.1"
+      build_windows:
+        description: "Also build the Windows portable zip"
+        type: boolean
+        default: true
+  push:
+    branches:
+      - community
+    tags:
+      - "community-*"
+
+permissions:
+  contents: write
+
+env:
+  APPIMAGE_NAME: ksnip-community-x86_64.AppImage
+  UPDATE_URL: https://github.com/smoke007/ksnip/releases/latest/download/ksnip-community-x86_64.AppImage.zsync
+
+jobs:
+  package-appimage:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compute version suffix
+        id: version
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            n="${GITHUB_REF_NAME#community-}"
+            suffix="community.${n}"
+          else
+            suffix="${{ inputs.version_suffix }}"
+          fi
+          echo "suffix=${suffix}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up build variables
+        run: bash ./.github/scripts/setup_build_variables.sh
+
+      - name: Set up linux build variables
+        run: bash ./.github/scripts/linux/setup_linux_build_variables.sh
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '5.15.2'
+          host: 'linux'
+          install-deps: 'true'
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y extra-cmake-modules libxcb-xfixes0-dev libssl-dev libxcb-cursor-dev zsync
+
+      - name: Set up kColorPicker
+        run: bash ./.github/scripts/setup_kColorPicker.sh
+
+      - name: Set up kImageAnnotator
+        run: bash ./.github/scripts/setup_kImageAnnotator.sh
+
+      - name: Build appdir
+        run: |
+          mkdir build && cd build
+          cmake .. -DCMAKE_BUILD_TYPE=${BUILD_TYPE} \
+            -DCMAKE_INSTALL_PREFIX=/usr \
+            -DVERSION_SUFIX=${VERSION_SUFFIX} \
+            -DBUILD_NUMBER=${BUILD_NUMBER} \
+            -DCMAKE_PREFIX_PATH=${INSTALL_PREFIX}
+          make DESTDIR=appdir -j"$(nproc)" install
+          mkdir -p appdir/usr/share/kImageAnnotator/
+          cp -r "${INSTALL_PREFIX}/share/kImageAnnotator/translations" appdir/usr/share/kImageAnnotator/
+
+      - name: Build AppImage with update information
+        run: |
+          set -euo pipefail
+          wget -c -nv "https://github.com/probonopd/linuxdeployqt/releases/download/continuous/linuxdeployqt-continuous-x86_64.AppImage"
+          chmod a+x linuxdeployqt-continuous-x86_64.AppImage
+          unset QTDIR QT_PLUGIN_PATH LD_LIBRARY_PATH
+          ./linuxdeployqt-continuous-x86_64.AppImage \
+            build/appdir/usr/share/applications/*.desktop \
+            -appimage -updateinformation="zsync|${UPDATE_URL}" \
+            -extra-plugins=iconengines,imageformats
+          generated="$(ls -1 ksnip*.AppImage | head -1)"
+          cp "$generated" "${APPIMAGE_NAME}"
+          zsyncmake -u "${APPIMAGE_NAME}" -o "${APPIMAGE_NAME}.zsync" "${APPIMAGE_NAME}"
+          versioned="ksnip-${VERSION_NUMBER}+${{ steps.version.outputs.suffix }}-x86_64.AppImage"
+          cp "${APPIMAGE_NAME}" "${versioned}"
+          sha256sum "${APPIMAGE_NAME}" "${versioned}" > SHA256SUMS
+          ls -lh ./*.AppImage ./*.zsync SHA256SUMS
+          echo "Update info:"; strings "${APPIMAGE_NAME}" | grep -m1 'releases/latest/download' || true
+
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ksnip-appimage-community
+          path: |
+            ksnip-community-x86_64.AppImage
+            ksnip-community-x86_64.AppImage.zsync
+            ksnip-*+community*-x86_64.AppImage
+            SHA256SUMS
+
+      - name: Publish AppImage release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "${{ env.RELEASE_TAG }} (Linux AppImage)"
+          prerelease: true
+          body: |
+            Unofficial community build of ksnip ${{ env.VERSION_NUMBER }} for Linux (AppImage).
+            Changes on top of upstream: #1204 (theme setting), packaging fixes from #1014.
+            Source: this tag. GPL-3.0. Linux only; Windows zip is a separate asset.
+          files: |
+            ksnip-community-x86_64.AppImage
+            ksnip-community-x86_64.AppImage.zsync
+            ksnip-*+community*-x86_64.AppImage
+            SHA256SUMS
+
+  package-windows:
+    if: ${{ github.event_name == 'push' || inputs.build_windows }}
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up build variables
+        run: bash ./.github/scripts/setup_build_variables.sh
+
+      - name: Set up windows build variables
+        run: bash ./.github/scripts/windows/setup_windows_build_variables.sh
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '5.15.2'
+          host: 'windows'
+          install-deps: 'true'
+          arch: 'win64_msvc2019_64'
+
+      - name: Set up nmake
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Set up kColorPicker
+        run: bash ./.github/scripts/setup_kColorPicker.sh
+
+      - name: Set up kImageAnnotator
+        run: bash ./.github/scripts/setup_kImageAnnotator.sh
+
+      - name: Download OpenSSL
+        run: |
+          curl -L "https://github.com/ksnip/dependencies/raw/master/windows/openSSL.zip" --output openssl.zip
+          7z x openssl.zip -o"${{ env.OPENSSL_DIR }}"
+
+      - name: Download CompileRuntime
+        run: |
+          curl -L "https://github.com/ksnip/dependencies/raw/master/windows/compileRuntime.zip" --output compileruntime.zip
+          7z x compileruntime.zip -o"${{ env.COMPILE_RUNTIME_DIR }}"
+
+      - name: Build
+        run: bash ./.github/scripts/build_ksnip.sh
+
+      - name: Package exe
+        run: bash ./.github/scripts/windows/package_exe.sh
+
+      - name: Upload windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ksnip-windows-community
+          path: ksnip-*.zip
+
+      - name: Attach Windows zip to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          prerelease: true
+          files: ksnip-*.zip
