@@ -116,7 +116,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: "${{ env.RELEASE_TAG }} (Linux AppImage)"
-          prerelease: true
+          prerelease: false
           body: |
             Unofficial community build of ksnip ${{ env.VERSION_NUMBER }} for Linux (AppImage).
             Changes on top of upstream: #1204 (theme setting), packaging fixes from #1014.
@@ -206,5 +206,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          prerelease: true
+          prerelease: false
           files: ksnip-*+community*-windows.zip
