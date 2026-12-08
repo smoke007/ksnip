@@ -118,9 +118,30 @@ jobs:
           name: "${{ env.RELEASE_TAG }} (Linux AppImage)"
           prerelease: false
           body: |
-            Unofficial community build of ksnip ${{ env.VERSION_NUMBER }} for Linux (AppImage).
-            Changes on top of upstream: #1204 (theme setting), packaging fixes from #1014.
-            Source: this tag. GPL-3.0. Linux only; Windows zip is a separate asset.
+            ## Download
+
+            **Linux — recommended for most users:** [`ksnip-community-x86_64.AppImage`](https://github.com/smoke007/ksnip/releases/latest/download/ksnip-community-x86_64.AppImage)
+
+            This is always the latest build. Manage it with **[Gear Lever](https://flathub.org/apps/it.mijorus.gearlever)** — it adds the menu entry and icon, and updates the AppImage in place from future releases.
+
+            ```sh
+            flatpak install flathub it.mijorus.gearlever
+            ```
+
+            Then open the AppImage with Gear Lever (or run `gearlever --integrate ksnip-community-x86_64.AppImage`).
+
+            Prefer a fixed version? Use `ksnip-${{ env.VERSION_NUMBER }}+${{ steps.version.outputs.suffix }}-x86_64.AppImage` from this release.
+
+            **Windows:** `ksnip-${{ env.VERSION_NUMBER }}+${{ steps.version.outputs.suffix }}-windows.zip` — extract and run `ksnip.exe`. The build is unsigned, so SmartScreen may warn.
+
+            **Verify (Linux):** `sha256sum -c SHA256SUMS`
+
+            ### Notes
+
+            - Built on the Ubuntu 22.04 baseline (glibc 2.35): Mint 21/22, Ubuntu 22.04+, Debian 12+.
+            - AppImages need FUSE. If it won't start on Ubuntu 22.04+, install `libfuse2` (Gear Lever handles integration and updates, but not that package).
+            - No macOS build here — upstream's 1.10.1 `.dmg` remains the last official one.
+            - These are unofficial community builds, GPL-3.0. Source is the tag this release was built from.
           files: |
             ksnip-community-x86_64.AppImage
             ksnip-community-x86_64.AppImage.zsync
