@@ -17,6 +17,7 @@ on:
   push:
     branches:
       - community
+      - about-fixes
     tags:
       - "community-*"
 
