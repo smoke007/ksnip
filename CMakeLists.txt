@@ -7,6 +7,14 @@ endif()
 
 set(KSNIP_VERSION "${PROJECT_VERSION}${KSNIP_VERSION_SUFIX}")
 
+if (WIN32)
+    configure_file(
+        "${CMAKE_SOURCE_DIR}/icons/ksnip_windows_version.h.in"
+        "${CMAKE_BINARY_DIR}/ksnip_windows_version.h"
+        @ONLY
+    )
+endif()
+
 include(GNUInstallDirs)
 
 if (WIN32)

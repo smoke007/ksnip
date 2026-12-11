@@ -240,6 +240,7 @@ if (WIN32)
         INCLUDE(CPack)
 
         add_executable(ksnip ${KSNIP_SRCS} ${CMAKE_SOURCE_DIR}/icons/ksnip_icons.qrc ${CMAKE_SOURCE_DIR}/icons/ksnip_windows_icon.rc)
+        target_include_directories(ksnip PRIVATE ${CMAKE_BINARY_DIR})
 elseif (APPLE)
         set(MACOSX_BUNDLE_EXECUTABLE_NAME "ksnip")
         set(MACOSX_BUNDLE_GUI_IDENTIFIER "org.ksnip.ksnip")
