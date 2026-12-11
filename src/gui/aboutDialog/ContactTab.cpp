@@ -34,7 +34,7 @@ ContactTab::ContactTab() :
 			QLatin1String("<b>") + tr("Bug Reports") + QLatin1String("</b>") +
 			QLatin1String("<br>") +
 			tr("Please use %1 to report bugs.")
-			.arg(QLatin1String("<a href=\"https://github.com/ksnip/ksnip/issues/\">GitHub</a>")));
+			.arg(QLatin1String("<a href=\"https://github.com/smoke007/ksnip/issues\">GitHub</a>")));
 	mContent->setTextFormat(Qt::RichText);
 	mContent->setTextInteractionFlags(Qt::TextBrowserInteraction);
 	mContent->setOpenExternalLinks(true);
