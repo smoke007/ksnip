@@ -72,6 +72,8 @@ jobs:
         run: bash ./.github/scripts/setup_kImageAnnotator.sh
 
       - name: Build appdir
+        env:
+          VERSION_SUFFIX: ${{ steps.version.outputs.suffix }}
         run: |
           mkdir build && cd build
           cmake .. -DCMAKE_BUILD_TYPE=${BUILD_TYPE} \
@@ -202,6 +204,8 @@ jobs:
           7z x compileruntime.zip -o"${{ env.COMPILE_RUNTIME_DIR }}"
 
       - name: Build
+        env:
+          VERSION_SUFFIX: ${{ steps.version.outputs.suffix }}
         run: bash ./.github/scripts/build_ksnip.sh
 
       - name: Package exe
