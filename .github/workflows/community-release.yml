@@ -17,6 +17,7 @@ on:
   push:
     branches:
       - community
+      - community-fixes
     tags:
       - "community-*"
 
@@ -134,7 +135,7 @@ jobs:
 
             **Windows:** `ksnip-${{ env.VERSION_NUMBER }}+${{ steps.version.outputs.suffix }}-windows.zip` — extract and run `ksnip.exe`. The build is unsigned, so SmartScreen may warn.
 
-            **Verify (Linux):** `sha256sum -c SHA256SUMS`
+            **Verify:** `sha256sum -c SHA256SUMS` — covers the AppImage and the Windows zip.
 
             ### Notes
 
@@ -146,7 +147,6 @@ jobs:
             ksnip-community-x86_64.AppImage
             ksnip-community-x86_64.AppImage.zsync
             ksnip-*+community*-x86_64.AppImage
-            SHA256SUMS
 
   package-windows:
     if: ${{ github.event_name == 'push' || inputs.build_windows }}
@@ -229,3 +229,34 @@ jobs:
           tag_name: ${{ github.ref_name }}
           prerelease: false
           files: ksnip-*+community*-windows.zip
+
+  release-checksums:
+    needs: [package-appimage, package-windows]
+    if: ${{ needs.package-appimage.result == 'success' && needs.package-windows.result == 'success' }}
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Download built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Build combined SHA256SUMS
+        run: |
+          set -euo pipefail
+          cd artifacts
+          find . -type f \( -name '*.AppImage' -o -name '*-windows.zip' \) -print0 \
+            | sort -z | xargs -0 sha256sum | sed -E 's#  \./[^/]+/#  #' > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Upload combined SHA256SUMS
+        uses: actions/upload-artifact@v4
+        with:
+          name: ksnip-checksums
+          path: artifacts/SHA256SUMS
+
+      - name: Attach combined SHA256SUMS to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: artifacts/SHA256SUMS
