@@ -26,6 +26,8 @@ permissions:
 env:
   APPIMAGE_NAME: ksnip-community-x86_64.AppImage
   UPDATE_URL: https://github.com/smoke007/ksnip/releases/latest/download/ksnip-community-x86_64.AppImage.zsync
+  KIMAGEANNOTATOR_REPOSITORY: https://github.com/smoke007/kImageAnnotator.git
+  KIMAGEANNOTATOR_REF: community-1
 
 jobs:
   changelog:

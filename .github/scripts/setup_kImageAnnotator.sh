@@ -1,14 +1,21 @@
 #!/bin/bash
 
-if [[ -z "${GITHUB_TAG}" ]]; then
+KIMAGEANNOTATOR_REPOSITORY="${KIMAGEANNOTATOR_REPOSITORY:-https://github.com/ksnip/kImageAnnotator.git}"
+
+if [[ -n "${KIMAGEANNOTATOR_REF:-}" ]]; then
+    echo "Building kImageAnnotator from ${KIMAGEANNOTATOR_REPOSITORY} at ${KIMAGEANNOTATOR_REF}"
+
+    git clone "${KIMAGEANNOTATOR_REPOSITORY}" kImageAnnotator
+    git -C kImageAnnotator checkout "${KIMAGEANNOTATOR_REF}"
+elif [[ -z "${GITHUB_TAG}" ]]; then
     echo "Building ksnip with latest version of kImageAnnotator"
 
-    git clone --depth 1 https://github.com/ksnip/kImageAnnotator.git
+    git clone --depth 1 "${KIMAGEANNOTATOR_REPOSITORY}" kImageAnnotator
 else
     KIMAGEANNOTATOR_VERSION=$(grep "set.*KIMAGEANNOTATOR_MIN_VERSION" CMakeLists.txt | egrep -o "${VERSION_REGEX}")
     echo "Building ksnip with kImageAnnotator version ${KIMAGEANNOTATOR_VERSION}"
 
-    git clone --depth 1 --branch "v${KIMAGEANNOTATOR_VERSION}" https://github.com/ksnip/kImageAnnotator.git
+    git clone --depth 1 --branch "v${KIMAGEANNOTATOR_VERSION}" "${KIMAGEANNOTATOR_REPOSITORY}" kImageAnnotator
 fi
 
 cd kImageAnnotator || exit
