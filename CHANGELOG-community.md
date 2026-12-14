@@ -7,3 +7,18 @@ puts it at the top of the GitHub release notes.
 ## community.3
 * Fixed: Windows rectangle capture overlay was zoomed in at display scaling above 100% (150% reproduced); the overlay now uses the logical desktop geometry. ([#966](https://github.com/ksnip/ksnip/issues/966), [#1023](https://github.com/ksnip/ksnip/issues/1023))
 * Verified: 100%, 125% and 150% Windows scaling on a 2560x1295 display.
+
+## community.2
+* New: Windows version metadata — FileVersion `1.11.0`, ProductVersion `1.11.0-community.2`, visible in Explorer → Properties → Details.
+* New: Combined `SHA256SUMS` now covers the Windows zip and both AppImages.
+* Changed: About dialog bug-report link points to this fork's issues page; smoke007 is credited under Contributors.
+* Fixed: Embedded build suffix now matches the artifact name (no more `-continuous` inside release builds).
+* Changed: Download links use the stable `releases/latest/download` URL, so they always point at the newest build.
+
+## community.1
+* New: Application Theme setting with System, Light and Dark color schemes.
+* New: On Windows, the System theme follows the Windows dark-mode setting; the window frame uses a dark appearance in dark mode.
+* Changed: Require kColorPicker 0.3.1 to match kImageAnnotator 0.7.1 minimum.
+* New: First community build — Linux AppImage and Windows portable zip.
+* Based on upstream ksnip 1.11.0.
+* Verified: Linux Mint 22 AppImage launches and runs; Windows 11 portable zip extracts and runs.
