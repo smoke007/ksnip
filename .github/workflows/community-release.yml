@@ -74,6 +74,16 @@ jobs:
             suffix="community.ci.${GITHUB_RUN_NUMBER}"
           fi
           echo "suffix=${suffix}" >> "$GITHUB_OUTPUT"
+          prerelease=false
+          case "${suffix}" in
+            *-rc*|*-dev*|*-beta*|*-alpha*) prerelease=true ;;
+          esac
+          echo "prerelease=${prerelease}" >> "$GITHUB_OUTPUT"
+          if [[ "${prerelease}" == "true" ]]; then
+            echo "download_base=https://github.com/smoke007/ksnip/releases/download/${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "download_base=https://github.com/smoke007/ksnip/releases/latest/download" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Extract community changelog
         id: changelog
@@ -142,12 +152,18 @@ jobs:
       - name: Build AppImage with update information
         run: |
           set -euo pipefail
+          expected_version="${VERSION_NUMBER}+${{ steps.version.outputs.suffix }}"
+          export VERSION="${expected_version}"
+          update_url="${UPDATE_URL}"
+          if [[ "${{ steps.version.outputs.prerelease }}" == "true" ]]; then
+            update_url="https://github.com/smoke007/ksnip/releases/download/${GITHUB_REF_NAME}/ksnip-community-x86_64.AppImage.zsync"
+          fi
           wget -c -nv "https://github.com/probonopd/linuxdeployqt/releases/download/continuous/linuxdeployqt-continuous-x86_64.AppImage"
           chmod a+x linuxdeployqt-continuous-x86_64.AppImage
           unset QTDIR QT_PLUGIN_PATH LD_LIBRARY_PATH
           ./linuxdeployqt-continuous-x86_64.AppImage \
             build/appdir/usr/share/applications/*.desktop \
-            -appimage -updateinformation="zsync|${UPDATE_URL}" \
+            -appimage -updateinformation="zsync|${update_url}" \
             -extra-plugins=iconengines,imageformats
           generated="$(ls -1 ksnip*.AppImage | head -1)"
           cp "$generated" "${APPIMAGE_NAME}"
@@ -156,7 +172,17 @@ jobs:
           cp "${APPIMAGE_NAME}" "${versioned}"
           sha256sum "${APPIMAGE_NAME}" "${versioned}" > SHA256SUMS
           ls -lh ./*.AppImage ./*.zsync SHA256SUMS
-          echo "Update info:"; strings "${APPIMAGE_NAME}" | grep -m1 'releases/latest/download' || true
+          rm -rf squashfs-root
+          ./"${APPIMAGE_NAME}" --appimage-extract >/dev/null
+          metadata_version="$(grep -h '^X-AppImage-Version=' squashfs-root/*.desktop | head -1 || true)"
+          rm -rf squashfs-root
+          echo "AppImage metadata: ${metadata_version:-<missing>}"
+          if [[ "${metadata_version}" != "X-AppImage-Version=${expected_version}" ]]; then
+            echo "::error::AppImage X-AppImage-Version expected '${expected_version}', got '${metadata_version:-<missing>}'"
+            exit 1
+          fi
+          echo "Update info: ${update_url}"
+          strings "${APPIMAGE_NAME}" | grep -Fm1 "${update_url}" || true
 
       - name: Upload AppImage artifact
         uses: actions/upload-artifact@v4
@@ -168,8 +194,43 @@ jobs:
             ksnip-*+community*-x86_64.AppImage
             SHA256SUMS
 
+      - name: Publish AppImage pre-release
+        if: startsWith(github.ref, 'refs/tags/') && steps.version.outputs.prerelease == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "${{ env.RELEASE_TAG }} (Linux AppImage)"
+          prerelease: true
+          body: |
+            ## Changes
+
+            ${{ steps.changelog.outputs.changes }}
+
+            ## Download
+
+            > **Pre-release test build.** Not the stable channel. Download and run this AppImage directly; `releases/latest` still points at the current stable build.
+
+            **Linux:** [`ksnip-community-x86_64.AppImage`](${{ steps.version.outputs.download_base }}/ksnip-community-x86_64.AppImage)
+
+            Fixed version: `ksnip-${{ env.VERSION_NUMBER }}+${{ steps.version.outputs.suffix }}-x86_64.AppImage` from this release.
+
+            **Windows:** `ksnip-${{ env.VERSION_NUMBER }}+${{ steps.version.outputs.suffix }}-windows.zip` — extract and run `ksnip.exe`. The build is unsigned, so SmartScreen may warn.
+
+            **Verify:** `sha256sum -c SHA256SUMS` — covers the AppImage and the Windows zip.
+
+            ### Notes
+
+            - This pre-release AppImage pins its update URL to this tag, so Gear Lever/AppImageUpdate will not move it to the stable channel. Run it directly to test.
+            - Built on the Ubuntu 22.04 baseline (glibc 2.35): Mint 21/22, Ubuntu 22.04+, Debian 12+.
+            - AppImages need FUSE. If it won't start on Ubuntu 22.04+, install `libfuse2`.
+            - No macOS build here — upstream's 1.10.1 `.dmg` remains the last official one.
+            - These are unofficial community builds, GPL-3.0. Source is the tag this release was built from.
+          files: |
+            ksnip-community-x86_64.AppImage
+            ksnip-community-x86_64.AppImage.zsync
+            ksnip-*+community*-x86_64.AppImage
+
       - name: Publish AppImage release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') && steps.version.outputs.prerelease != 'true'
         uses: softprops/action-gh-release@v2
         with:
           name: "${{ env.RELEASE_TAG }} (Linux AppImage)"
@@ -181,7 +242,7 @@ jobs:
 
             ## Download
 
-            **Linux — recommended for most users:** [`ksnip-community-x86_64.AppImage`](https://github.com/smoke007/ksnip/releases/latest/download/ksnip-community-x86_64.AppImage)
+            **Linux — recommended for most users:** [`ksnip-community-x86_64.AppImage`](${{ steps.version.outputs.download_base }}/ksnip-community-x86_64.AppImage)
 
             This is always the latest build. Manage it with **[Gear Lever](https://flathub.org/apps/it.mijorus.gearlever)** — it adds the menu entry and icon, and updates the AppImage in place from future releases.
 
@@ -228,6 +289,16 @@ jobs:
             suffix="community.ci.${GITHUB_RUN_NUMBER}"
           fi
           echo "suffix=${suffix}" >> "$GITHUB_OUTPUT"
+          prerelease=false
+          case "${suffix}" in
+            *-rc*|*-dev*|*-beta*|*-alpha*) prerelease=true ;;
+          esac
+          echo "prerelease=${prerelease}" >> "$GITHUB_OUTPUT"
+          if [[ "${prerelease}" == "true" ]]; then
+            echo "download_base=https://github.com/smoke007/ksnip/releases/download/${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "download_base=https://github.com/smoke007/ksnip/releases/latest/download" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up build variables
         run: bash ./.github/scripts/setup_build_variables.sh
@@ -290,7 +361,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          prerelease: false
+          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
           files: ksnip-*+community*-windows.zip
 
   release-checksums:
@@ -298,6 +369,16 @@ jobs:
     if: ${{ needs.package-appimage.result == 'success' && needs.package-windows.result == 'success' }}
     runs-on: ubuntu-22.04
     steps:
+      - name: Detect pre-release
+        id: version
+        shell: bash
+        run: |
+          prerelease=false
+          case "${GITHUB_REF_NAME}" in
+            *-rc*|*-dev*|*-beta*|*-alpha*) prerelease=true ;;
+          esac
+          echo "prerelease=${prerelease}" >> "$GITHUB_OUTPUT"
+
       - name: Download built artifacts
         uses: actions/download-artifact@v4
         with:
@@ -322,4 +403,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
+          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
           files: artifacts/SHA256SUMS

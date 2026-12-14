@@ -4,6 +4,12 @@ Community-only changes, one section per release tag. The release workflow
 extracts the section matching the tag suffix (for example `community.3`) and
 puts it at the top of the GitHub release notes.
 
+## community.4-rc1
+* New: Live theme switching — changing Application Theme in Settings repaints the running app immediately, including ksnip toolbar and annotation palette icons, without a restart.
+* Fixed: Windows native title bar now starts dark in Dark mode, survives an application restart, and follows live theme switches.
+* Fixed: AppImage metadata now reports the full community version (`X-AppImage-Version`), so Gear Lever shows `1.11.0+community.4-rc1` instead of `1.11.0`.
+* Note: pre-release test build; the stable channel remains on `community-3`.
+
 ## community.3
 * Fixed: Windows rectangle capture overlay was zoomed in at display scaling above 100% (150% reproduced); the overlay now uses the logical desktop geometry. ([#966](https://github.com/ksnip/ksnip/issues/966), [#1023](https://github.com/ksnip/ksnip/issues/1023))
 * Verified: 100%, 125% and 150% Windows scaling on a 2560x1295 display.
