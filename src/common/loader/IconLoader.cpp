@@ -18,6 +18,7 @@
  */
 
 #include "IconLoader.h"
+#include "ThemedIconEngine.h"
 
 QIcon IconLoader::load(const QString &name)
 {
@@ -26,8 +27,7 @@ QIcon IconLoader::load(const QString &name)
 
 QIcon IconLoader::loadForTheme(const QString& name)
 {
-    auto type = getThemePrefix();
-    return QIcon(QLatin1String(":/icons/") + type + name);
+    return QIcon(new ThemedIconEngine(name));
 }
 
 QString IconLoader::getThemePrefix()

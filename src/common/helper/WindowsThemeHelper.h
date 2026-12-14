@@ -30,6 +30,7 @@ class WindowsThemeHelper : public QObject
 public:
 	explicit WindowsThemeHelper(bool dark, QObject *parent = nullptr);
 
+	void setDark(bool dark);
 	static bool systemUsesDarkTheme();
 
 protected:

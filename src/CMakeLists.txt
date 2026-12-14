@@ -49,6 +49,8 @@ set(KSNIP_SRCS
 	${CMAKE_SOURCE_DIR}/src/common/helper/FileDialogFilterHelper.cpp
 	${CMAKE_SOURCE_DIR}/src/common/helper/ThemeHelper.cpp
 	${CMAKE_SOURCE_DIR}/src/common/loader/IconLoader.cpp
+	${CMAKE_SOURCE_DIR}/src/common/loader/ThemedIconEngine.cpp
+	${CMAKE_SOURCE_DIR}/src/common/loader/ThemedIconEngine.h
 	${CMAKE_SOURCE_DIR}/src/common/handler/DelayHandler.cpp
 	${CMAKE_SOURCE_DIR}/src/common/handler/IDelayHandler.h
 	${CMAKE_SOURCE_DIR}/src/common/provider/ApplicationTitleProvider.cpp

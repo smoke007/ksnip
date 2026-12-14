@@ -22,6 +22,7 @@
 TrayIcon::TrayIcon(const QSharedPointer<IConfig> &config, const QSharedPointer<IIconLoader> &iconLoader, QObject *parent) :
 	QSystemTrayIcon(parent),
 	mConfig(config),
+	mIconLoader(iconLoader),
 	mOpenAction(nullptr),
 	mSaveAction(nullptr),
 	mPasteAction(nullptr),
@@ -39,6 +40,15 @@ TrayIcon::TrayIcon(const QSharedPointer<IConfig> &config, const QSharedPointer<I
 	connect(mShowEditorAction, &QAction::triggered, this, &TrayIcon::showEditorTriggered);
 	connect(this, &QSystemTrayIcon::activated, this, &TrayIcon::activatedDefaultAction);
 	connect(this, &QSystemTrayIcon::messageClicked, this, &TrayIcon::openContentUrl);
+}
+
+void TrayIcon::reloadIcon()
+{
+	const auto icon = mIconLoader->loadForTheme(QLatin1String("ksnip"));
+	setIcon(icon);
+	if (mShowEditorAction != nullptr) {
+		mShowEditorAction->setIcon(icon);
+	}
 }
 
 void TrayIcon::setupMenu()
