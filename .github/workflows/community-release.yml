@@ -28,7 +28,34 @@ env:
   UPDATE_URL: https://github.com/smoke007/ksnip/releases/latest/download/ksnip-community-x86_64.AppImage.zsync
 
 jobs:
+  changelog:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate community changelog
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          set -euo pipefail
+          suffix="community.${GITHUB_REF_NAME#community-}"
+          if ! grep -Fqx "## ${suffix}" CHANGELOG-community.md; then
+            echo "::error::Missing '## ${suffix}' section in CHANGELOG-community.md"
+            exit 1
+          fi
+          awk -v tag="## ${suffix}" '
+            $0 == tag { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG-community.md > changes.md
+          if [[ ! -s changes.md ]]; then
+            echo "::error::Changelog section '## ${suffix}' is empty"
+            exit 1
+          fi
+
   package-appimage:
+    needs: changelog
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
@@ -180,6 +207,7 @@ jobs:
             ksnip-*+community*-x86_64.AppImage
 
   package-windows:
+    needs: changelog
     if: ${{ github.event_name == 'push' || inputs.build_windows }}
     runs-on: windows-2022
     steps:
