@@ -4,6 +4,12 @@ Community-only changes, one section per release tag. The release workflow
 extracts the section matching the tag suffix (for example `community.3`) and
 puts it at the top of the GitHub release notes.
 
+## community.4
+* New: Live theme switching — changing Application Theme in Settings repaints the running app immediately, including ksnip toolbar and annotation palette icons, without a restart.
+* Fixed: Windows native title bar now starts dark in Dark mode, survives an application restart, and follows live theme switches.
+* Fixed: AppImage metadata now reports the full community version (`X-AppImage-Version`), so Gear Lever shows `1.11.0+community.4` instead of `1.11.0`.
+* Verified: `community-4-rc1` AppImage tested on Linux Mint; live theme switching and the dark title bar verified on Windows 11 with the portable zip.
+
 ## community.4-rc1
 * New: Live theme switching — changing Application Theme in Settings repaints the running app immediately, including ksnip toolbar and annotation palette icons, without a restart.
 * Fixed: Windows native title bar now starts dark in Dark mode, survives an application restart, and follows live theme switches.
