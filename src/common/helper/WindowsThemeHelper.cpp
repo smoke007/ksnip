@@ -21,6 +21,7 @@
 
 #include <QEvent>
 #include <QSettings>
+#include <QTimer>
 #include <QWidget>
 #include <QApplication>
 
@@ -74,7 +75,8 @@ bool WindowsThemeHelper::systemUsesDarkTheme()
 
 bool WindowsThemeHelper::eventFilter(QObject *watched, QEvent *event)
 {
-	if (event->type() != QEvent::WinIdChange && event->type() != QEvent::Show) {
+	const auto type = event->type();
+	if (type != QEvent::WinIdChange && type != QEvent::Show && type != QEvent::WindowActivate) {
 		return QObject::eventFilter(watched, event);
 	}
 
@@ -83,7 +85,22 @@ bool WindowsThemeHelper::eventFilter(QObject *watched, QEvent *event)
 		return QObject::eventFilter(watched, event);
 	}
 
-	applyTitleBarTheme(window, mDark);
+	if (type == QEvent::WinIdChange) {
+		applyTitleBarTheme(window, mDark);
+	} else {
+		// At Show time the HWND exists but Qt has not mapped or activated the
+		// window yet; the immersive dark mode attribute set here is reset when
+		// the frame is first shown. Re-apply once the event loop returns and
+		// again after activation, so a dark theme survives an application
+		// restart as well as a live switch.
+		QTimer::singleShot(0, window, [this, window]() {
+			applyTitleBarTheme(window, mDark);
+		});
+		QTimer::singleShot(250, window, [this, window]() {
+			applyTitleBarTheme(window, mDark);
+		});
+	}
+
 	return QObject::eventFilter(watched, event);
 }
 

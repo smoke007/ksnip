@@ -27,6 +27,8 @@ class QWidget;
 
 class WindowsThemeHelper : public QObject
 {
+	Q_OBJECT
+
 public:
 	explicit WindowsThemeHelper(bool dark, QObject *parent = nullptr);
 
