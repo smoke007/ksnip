@@ -70,6 +70,8 @@ private:
 	CursorDto getCursorImageWithPositionFromCorrectSource() const;
 	bool isRectAreaCaptureWithBackground() const;
 	bool isRectAreaCaptureWithoutBackground() const;
+	bool isRectAreaSelectionMode() const;
+	void startScrollingCapture();
     void storeCursorForPostProcessing(const QRect &screenRect);
 };
 
