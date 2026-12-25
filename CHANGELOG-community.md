@@ -4,6 +4,13 @@ Community-only changes, one section per release tag. The release workflow
 extracts the section matching the tag suffix (for example `community.3`) and
 puts it at the top of the GitHub release notes.
 
+## community.5-dev
+* New: Manual scrolling screenshot capture mode for Linux X11 and Windows — select a region, scroll, and stitch frames into one image. Includes Pause/Resume, Done, Cancel and live captured-size status.
+* New: Horizontal scrolling capture, `--scrolling` / `-S` command-line option, and single-instance capture-mode support.
+* Fixed: Scrolling capture re-baselines if the first frame changes appearance before scrolling begins, instead of getting stuck on the initial frame.
+* Verified: Windows 11 vertical (560x974), horizontal (890x300), Pause/Resume/Cancel, CLI and single-instance flows; Linux build passes.
+* Note: pre-release developer build; the stable channel remains on `community-4`.
+
 ## community.4
 * New: Live theme switching — changing Application Theme in Settings repaints the running app immediately, including ksnip toolbar and annotation palette icons, without a restart.
 * Fixed: Windows native title bar now starts dark in Dark mode, survives an application restart, and follows live theme switches.
