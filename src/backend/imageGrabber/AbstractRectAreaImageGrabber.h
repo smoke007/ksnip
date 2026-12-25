@@ -69,8 +69,10 @@ private:
 	CursorDto getCursorImageWithPositionFromCorrectSource() const;
 	bool isRectAreaCaptureWithBackground() const;
 	bool isRectAreaCaptureWithoutBackground() const;
+	bool isRectAreaSelectionMode() const;
+	void startScrollingCapture();
 	CursorDto getCursorRelativeToScreenshot() const;
-    void storeCursorForPostProcessing(const QRect &screenRect);
+	void storeCursorForPostProcessing(const QRect &screenRect);
 };
 
 #endif // KSNIP_ABSTRACTRECTAREAIMAGEGRABBER_H
