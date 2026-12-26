@@ -40,6 +40,24 @@ QRect WinWrapper::getActiveWindowRect() const
     return {QPoint(frame.left, frame.top), QPoint(frame.right, frame.bottom)};
 }
 
+void WinWrapper::activateWindowAt(const QPoint &position) const
+{
+	POINT point{ position.x(), position.y() };
+	auto window = WindowFromPoint(point);
+	if (window == nullptr) {
+		return;
+	}
+	auto topLevel = GetAncestor(window, GA_ROOT);
+	if (topLevel == nullptr) {
+		topLevel = window;
+	}
+	if (topLevel == GetDesktopWindow() || topLevel == GetShellWindow()) {
+		return;
+	}
+	BringWindowToTop(topLevel);
+	SetForegroundWindow(topLevel);
+}
+
 CursorDto WinWrapper::getCursorWithPosition() const
 {
 	CURSORINFO cursorInfo = { sizeof(cursorInfo) };
