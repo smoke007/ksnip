@@ -10,6 +10,7 @@ puts it at the top of the GitHub release notes.
 * New: Scrolling capture toolbar border with "Show border on scrolling capture toolbar" and "Scrolling capture toolbar border color" settings on the Snipping Area settings page; the color defaults to the Snipping Area adorner color and the border can be disabled.
 * Fixed: The snipping selection crosshair is no longer captured in the scrolling screenshot.
 * Verified: Linux X11 full flow under Xvfb — 540x830 stitch pixel-identical to the source, focus returned to the target window, border default/disabled/custom color and settings UI checked.
+* Verified: Windows 11 (win11vm1) with the published `community.5-dev2` Windows zip — 540x830 vertical stitch pixel-identical to the source, foreground focus returned to the target window, border default/disabled/custom color and Settings dialog controls checked; horizontal capture still produces an 860x300 strip.
 * Note: pre-release developer build; the stable channel remains on `community-4`.
 
 ## community.5-dev
