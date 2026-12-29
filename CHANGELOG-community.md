@@ -4,6 +4,16 @@ Community-only changes, one section per release tag. The release workflow
 extracts the section matching the tag suffix (for example `community.3`) and
 puts it at the top of the GitHub release notes.
 
+## community.5
+* New: Manual scrolling screenshot capture mode for Linux X11 and Windows — select a region, scroll, and stitch frames into one image. Includes Pause/Resume, Done, Cancel and a live captured-size status.
+* New: Horizontal scrolling capture, `--scrolling` / `-S` command-line option, and single-instance capture-mode support.
+* New: Scrolling capture toolbar border, configurable on the Snipping Area settings page ("Show border on scrolling capture toolbar" / "Scrolling capture toolbar border color"); the color defaults to the Snipping Area adorner color and the border can be disabled.
+* Fixed: Scrolling capture returns input focus to the window under the selected area, so scrolling works immediately without clicking the application first (Linux X11 and Windows).
+* Fixed: Scrolling capture no longer misdetects vertical scrolling as horizontal on sparse or repetitive content.
+* Fixed: The snipping selection crosshair is no longer captured in the scrolling screenshot.
+* Fixed: Scrolling capture re-baselines if the first frame changes appearance before scrolling begins, instead of getting stuck on the initial frame.
+* Verified: Linux Mint and Windows 11 — scrolling capture tested with the community-5-dev2 test builds.
+
 ## community.5-dev2
 * Fixed: Scrolling capture now returns input focus to the window under the selected area, so scrolling works immediately without clicking the application first (Linux X11 and Windows).
 * Fixed: Scrolling capture no longer misdetects vertical scrolling as horizontal on sparse or repetitive content.
