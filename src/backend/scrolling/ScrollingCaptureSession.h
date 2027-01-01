@@ -22,6 +22,7 @@
 #include <QObject>
 #include <QRect>
 #include <QPixmap>
+#include <QSharedPointer>
 #include <QTimer>
 #include <functional>
 
