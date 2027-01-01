@@ -68,7 +68,11 @@ QPixmap ThemedIconEngine::pixmap(const QSize &size, QIcon::Mode mode, QIcon::Sta
 	return iconPixmap.scaled(size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
 }
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+QList<QSize> ThemedIconEngine::availableSizes(QIcon::Mode mode, QIcon::State state)
+#else
 QList<QSize> ThemedIconEngine::availableSizes(QIcon::Mode mode, QIcon::State state) const
+#endif
 {
 	Q_UNUSED(mode)
 	Q_UNUSED(state)

@@ -23,6 +23,7 @@
 #include <QIconEngine>
 #include <QPixmap>
 #include <QString>
+#include <QtGlobal>
 
 // Resolves the light or dark icon variant when the icon is painted instead of
 // when it is created, so icons created before a theme change follow the new
@@ -36,7 +37,11 @@ public:
 	QIconEngine *clone() const override;
 	void paint(QPainter *painter, const QRect &rect, QIcon::Mode mode, QIcon::State state) override;
 	QPixmap pixmap(const QSize &size, QIcon::Mode mode, QIcon::State state) override;
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+	QList<QSize> availableSizes(QIcon::Mode mode, QIcon::State state) override;
+#else
 	QList<QSize> availableSizes(QIcon::Mode mode, QIcon::State state) const override;
+#endif
 	QString key() const override;
 
 private:
